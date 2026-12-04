@@ -1,106 +1,123 @@
-Automated Platform Surveillance System
-A Python-based system monitoring and automation utility that periodically collects system and process information, writes a timestamped log file, and emails the generated report as an attachment.
+<div align="center">🛰️ Automated Platform Surveillance System
+A Python-powered system monitor that watches processes, tracks resource usage, and delivers timestamped reports to your inbox.
 
-The project demonstrates practical use of Python system utilities, process monitoring with psutil, scheduled task execution, file handling, command-line arguments, and email automation.
-Features
-- System monitoring: Collects CPU usage, CPU core count, RAM usage, and total RAM.
-- Network statistics: Records cumulative data sent and received by the system at the time the report is generated.
-- Process monitoring: Captures details of running processes, including PID, process name, username, status, CPU usage, and memory usage.
-- Automated scheduling: Runs the monitoring and reporting task repeatedly at a user-configured interval.
-- Timestamped log files: Creates a separate .log report for each scheduled execution.
-- Email reporting: Sends the generated log file to a configured recipient as an email attachment using Gmail SMTP over SSL.
-- Command-line interface: Accepts the scheduling interval and output folder as command-line arguments, and provides basic help and usage options.
-Technologies and Libraries
-- Python 3
-- psutil — system and process information
-- schedule — periodic task scheduling
-- os and sys — directory operations and command-line arguments
-- time — timestamps and execution delays
-- configparser — reads email settings from config.ini
-- smtplib and email.message — sends email with the log file attached
-Project Structure
+
+
+
+Monitor · Record · Automate · Report
+</div>👀 Project at a Glance
+The Automated Platform Surveillance System is a command-line Python utility that periodically collects information about a computer's system resources and running processes. Each scheduled run creates a timestamped log file and can email that report as an attachment.
+
+Instead of manually checking system activity, the application automates routine monitoring and keeps a time-based record that can be reviewed later.
+The idea: Let the script keep watch while you focus on your work.
+
+✨ What Can It Do?
+Capability	What the application records or does
+🧠 CPU monitoring	CPU core count and CPU utilization
+💾 Memory monitoring	RAM utilization percentage and total RAM
+🌐 Network tracking	Cumulative data sent and received, displayed in MB
+⚙️ Process monitoring	PID, process name, username, status, CPU usage and memory usage
+📝 Automatic reports	Creates a separate timestamped .log file for each run
+⏱️ Scheduled execution	Repeats monitoring at a configurable interval
+📧 Email delivery	Sends the generated log file as an email attachment
+
+
+🔄 How It Works
+```mermaid
+flowchart TD
+    A([Start the script]) --> B[Read interval and log-folder arguments]
+    B --> C[Start the scheduler]
+    C --> D[Collect system information with psutil]
+    D --> E[Scan running processes]
+    E --> F[Create a timestamped log file]
+    F --> G[Read email settings from config.ini]
+    G --> H[Attach and send the report]
+    H --> I[Wait for the next scheduled run]
+    I --> D
+```
+🧰 Built With
+- Python – application logic and automation
+- psutil – system and process information
+- schedule – periodic task scheduling
+- os – directory and file-path operations
+- time – timestamps and execution delays
+- smtplib and EmailMessage – email delivery and attachments
+- configparser – reading email configuration
+- sys – command-line argument handling
+📁 Project Structure
 Automated-Platform-Surveillance-System/
 │
-├── PlatformSurveillance_Project.py
-├── config.ini                 # Local email configuration; do not commit credentials
-└── Logs/                      # Example output folder; created when the script runs
-    ├── Marvellous_YYYY-MM-DD_HH-MM-SS.log
-    └── ...
-The log folder name is supplied when starting the program. Logs/ is shown as an example.
-Requirements
-- Python 3 installed on your system
-- A Gmail account configured to use an App Password for SMTP authentication
-- Internet access for email delivery
-Install the required third-party packages:
-python -m pip install psutil schedule
-The other modules used by the script are part of Python's standard library.
-Email Configuration
-Create a file named config.ini in the same directory as PlatformSurveillance_Project.py.
+├── PlatformSurveillance_Project.py   # Main monitoring application
+├── config.ini                        # Email configuration (keep private)
+├── Logs/                             # Created when the script runs
+│   ├── Marvellous_YYYY-MM-DD_HH-MM-SS.log
+│   └── ...
+└── README.md
+The log folder is created automatically when the supplied folder name does not already exist.
+
+🚀 Getting Started
+1. Clone the repository
+git clone <your-repository-url>
+cd Automated-Platform-Surveillance-System
+2. Install the dependencies
+pip install psutil schedule
+3. Configure email delivery
+Create a file named config.ini in the project directory:
 [EMAIL]
 sender = your_email@gmail.com
-password = your_gmail_app_password
-receiver = recipient_email@example.com
-The script reads the sender, password, and receiver values from this file. It connects to smtp.gmail.com using SSL on port 465.
+password = your_google_app_password
+receiver = recipient@example.com
+The script uses Gmail's SMTP SSL service. Use a Google App Password where required, not your regular account password.
 
-Security: Use a Gmail App Password where required. Do not put a real password in the README, source code, screenshots, or a public repository. Add config.ini to .gitignore before committing the project.
+🔐 Keep credentials safe: Add config.ini to .gitignore. Never publish your email password or app password in a public repository.
 
 Example .gitignore entry:
 config.ini
 __pycache__/
 *.pyc
-How to Run
-Open a terminal in the project directory.
-1. Start the scheduled monitoring task
+Logs/
+4. Run the application
 python PlatformSurveillance_Project.py <interval> <log_folder>
-For example, to generate a report every 60 seconds and save the logs in a folder named Logs:
-python PlatformSurveillance_Project.py 60 Logs
-The program continues running and checks for scheduled tasks until you stop it with Ctrl + C.
-2. View help
+Example:
+python PlatformSurveillance_Project.py 30 Logs
+This example schedules a monitoring run every 30 seconds and stores reports in the Logs folder.
+5. View command help
 python PlatformSurveillance_Project.py --h
-3. View usage information
+or
 python PlatformSurveillance_Project.py --u
-Important note about the interval
-In the current source code, the scheduler uses schedule.every(interval).seconds. Therefore, the interval argument is interpreted in seconds, even though the usage/help text describes it as minutes. For example, 60 means 60 seconds. Update the scheduler to .minutes and revise the help text if you intend the argument to represent minutes.
-What the Log Contains
-Each execution creates a timestamped file with a name similar to:
-Marvellous_2026-07-27_10-30-00.log
-The report includes:
-- Timestamp when the report was created
-- Number of CPU cores and current CPU usage
-- RAM usage percentage and total RAM
-- Cumulative network bytes sent and received, displayed in MB
-- Running-process details: PID, name, username, status, CPU percentage, and memory percentage
-A new log file is generated for each scheduled execution.
-How It Works
-1. The program reads the interval and log-folder name from command-line arguments.
-2. The scheduler calls the monitoring function at the configured interval.
-3. The program collects system statistics with psutil.
-4. It scans running processes and gathers selected process attributes.
-5. It writes the collected information into a timestamped log file.
-6. It reads the email settings from config.ini and sends the generated log as an attachment.
-Main Functions
-Function	Purpose
-ProcessScan()	Iterates over running processes and collects process attributes and CPU/memory percentages.
-SendEmail(...)	Builds an email, attaches the generated log file, and sends it using Gmail SMTP over SSL.
-PlatformServillience(FolderName)	Creates or validates the output folder, gathers system information, writes the log, and triggers email delivery.
-main()	Handles command-line options and starts the repeating scheduled task.
-
-
-Concepts Demonstrated
-- Python functions and modular programming
+To stop the continuously running scheduler, press Ctrl + C in the terminal.
+📄 Inside Each Log Report
+A generated report contains a timestamp and sections for:
+- System summary: CPU core count and CPU utilization
+- Memory summary: RAM utilization and total memory
+- Network summary: total bytes sent and received, converted to MB
+- Process details: process ID, name, username, status, CPU percentage and memory percentage
+The report filename follows this pattern:
+Marvellous_YYYY-MM-DD_HH-MM-SS.log
+🧠 Python Concepts Practised
+- Functions and modular programming
 - Lists and dictionaries
-- Iterating over running processes
-- System and process monitoring with psutil
-- Command-line argument handling
-- File and directory operations
-- Timestamp formatting
-- Periodic task scheduling
-- Reading configuration from an INI file
-- Sending emails and attaching files
-- Basic exception handling for file and email operations
-Learning Outcomes
-This project provides practical experience in collecting system and process metrics, automating recurring tasks, generating timestamped reports, working with configuration files, and sending reports through email. It shows how Python can be used to build a command-line utility for basic system monitoring and administrative reporting.
-Notes
-- The network figures recorded by the script are cumulative counters reported by the operating system at the time of collection; they are not per-interval network usage calculations.
-- Email delivery requires valid configuration values and working SMTP access.
-- The program is designed to keep running until interrupted by the user.
+- Iterating through running processes
+- Command-line arguments
+- File and directory handling
+- Date and time formatting
+- Scheduling repetitive tasks
+- Configuration-file parsing
+- Email composition and file attachments
+- Exception handling for file and email operations
+⚙️ Implementation Notes
+- Interval unit: The current scheduler uses schedule.every(interval).seconds. Therefore, the interval argument is in seconds, even though the script's usage/help text describes it as minutes. Update the scheduler to .minutes if minute-based scheduling is intended.
+- Monitoring scope: The current report records CPU, RAM, network counters and process information. Disk statistics are mentioned in the source comments/help text but are not currently written into the report.
+- Email setup: Email delivery requires a valid [EMAIL] section in config.ini and working Gmail SMTP credentials.
+🌱 Possible Enhancements
+Ideas for future versions:
+- Add disk usage and disk I/O statistics to each report.
+- Add a command-line option to choose seconds or minutes.
+- Export reports in CSV or JSON format.
+- Add filters for selected processes or high resource usage.
+- Improve error handling for processes that deny access or exit during scanning.
+- Add unit tests and structured application logging.
+🎯 Learning Outcome
+This project provided hands-on practice in using Python to inspect system activity, automate recurring tasks, manage files, read configuration settings and send email reports. It demonstrates how standard Python modules and third-party libraries can be combined to build a practical command-line utility.
+<div align="center">🛰️ Keep an eye on your system — one scheduled report at a time.
+</div>
